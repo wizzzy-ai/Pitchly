@@ -1,0 +1,893 @@
+{
+  "info": {
+    "name": "Pitchly API",
+    "description": "Complete REST API test collection for the Pitchly Level 1 backend (football pitches + match ticketing). Import alongside the 'Pitchly Local' environment.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Server Health",
+      "item": [
+        {
+          "name": "Get API root",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": ["{{baseUrl}}"],
+              "path": [""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('success is true', () => pm.expect(json.success).to.eql(true));",
+                  "pm.test('welcome message', () => pm.expect(json.message).to.eql('Welcome to Pitchly API'));",
+                  "pm.test('version is 1.0.0', () => pm.expect(json.version).to.eql('1.0.0'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('status is healthy', () => pm.expect(json.status).to.eql('healthy'));",
+                  "pm.test('timestamp is ISO string', () => pm.expect(json.timestamp).to.match(/^\\d{4}-\\d{2}-\\d{2}T/));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Football Pitches",
+      "item": [
+        {
+          "name": "Get all pitches",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pitches",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pitches"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('success is true', () => pm.expect(json.success).to.eql(true));",
+                  "pm.test('data is a non-empty array', () => { pm.expect(json.data).to.be.an('array'); pm.expect(json.data.length).to.be.above(0); });",
+                  "pm.test('pagination object is correct', () => { const p = json.pagination; pm.expect(p).to.include.keys('page','limit','total','totalPages'); pm.expect(p.page).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create pitch (captures pitchId)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Test Pitch - Victoria Island\",\n  \"description\": \"Temporary pitch created by the Postman collection for testing\",\n  \"location\": \"1 Postman Street, Victoria Island\",\n  \"city\": \"Lagos\",\n  \"state\": \"Lagos\",\n  \"pricePerHour\": 17500,\n  \"capacity\": 22,\n  \"pitchType\": \"7-a-side\",\n  \"surfaceType\": \"Artificial Turf\",\n  \"facilities\": [\"Parking\", \"Floodlights\", \"Changing Rooms\"],\n  \"images\": [],\n  \"isAvailable\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pitches",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pitches"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('success is true', () => pm.expect(json.success).to.eql(true));",
+                  "pm.test('pitch has generated UUID id', () => pm.expect(json.data.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/));",
+                  "pm.test('server-set timestamps exist', () => { pm.expect(json.data.createdAt).to.be.a('string'); pm.expect(json.data.updatedAt).to.be.a('string'); });",
+                  "pm.environment.set('pitchId', json.data.id);",
+                  "console.log('Captured pitchId =', json.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get single pitch",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pitches/{{pitchId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pitches", "{{pitchId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('returned id matches pitchId', () => pm.expect(json.data.id).to.eql(pm.environment.get('pitchId')));",
+                  "pm.test('name matches created pitch', () => pm.expect(json.data.name).to.eql('Postman Test Pitch - Victoria Island'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update pitch (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pricePerHour\": 20000,\n  \"isAvailable\": false,\n  \"capacity\": 25\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pitches/{{pitchId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pitches", "{{pitchId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('pricePerHour updated', () => pm.expect(json.data.pricePerHour).to.eql(20000));",
+                  "pm.test('isAvailable updated', () => pm.expect(json.data.isAvailable).to.eql(false));",
+                  "pm.test('capacity updated', () => pm.expect(json.data.capacity).to.eql(25));",
+                  "pm.test('id unchanged', () => pm.expect(json.data.id).to.eql(pm.environment.get('pitchId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete pitch",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pitches/{{pitchId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pitches", "{{pitchId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success message', () => pm.expect(pm.response.json().message).to.eql('Pitch deleted successfully'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm deleted pitch returns 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pitches/{{pitchId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pitches", "{{pitchId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Pitch not found message', () => pm.expect(pm.response.json().message).to.eql('Pitch not found'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Football Matches",
+      "item": [
+        {
+          "name": "Get all matches",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/matches",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "matches"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('data is a non-empty array', () => { pm.expect(json.data).to.be.an('array'); pm.expect(json.data.length).to.be.above(0); });",
+                  "pm.test('matches include ticketCategories', () => pm.expect(json.data[0].ticketCategories).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create match (captures matchId)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"homeTeam\": \"Postman United\",\n  \"awayTeam\": \"Collection Rovers\",\n  \"competition\": \"Pitchly Premier League\",\n  \"stadium\": \"Postman Arena\",\n  \"location\": \"Lagos\",\n  \"matchDate\": \"2027-03-15\",\n  \"kickoffTime\": \"18:30\",\n  \"description\": \"Match created by the Postman collection for testing\",\n  \"bannerImage\": \"\",\n  \"status\": \"upcoming\",\n  \"ticketCategories\": [\n    { \"name\": \"Regular\", \"price\": 1500, \"totalQuantity\": 200, \"availableQuantity\": 200 },\n    { \"name\": \"VIP\", \"price\": 7500, \"totalQuantity\": 50, \"availableQuantity\": 50 }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/matches",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "matches"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('success is true', () => pm.expect(json.success).to.eql(true));",
+                  "pm.test('match has generated UUID id', () => pm.expect(json.data.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/));",
+                  "pm.test('ticket categories got ids', () => json.data.ticketCategories.forEach(c => pm.expect(c.id).to.be.a('string')));",
+                  "pm.environment.set('matchId', json.data.id);",
+                  "console.log('Captured matchId =', json.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get single match",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/matches/{{matchId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "matches", "{{matchId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('returned id matches matchId', () => pm.expect(json.data.id).to.eql(pm.environment.get('matchId')));",
+                  "pm.test('homeTeam matches', () => pm.expect(json.data.homeTeam).to.eql('Postman United'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update match (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"live\",\n  \"kickoffTime\": \"19:00\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/matches/{{matchId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "matches", "{{matchId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('status updated to live', () => pm.expect(json.data.status).to.eql('live'));",
+                  "pm.test('kickoffTime updated', () => pm.expect(json.data.kickoffTime).to.eql('19:00'));",
+                  "pm.test('id unchanged', () => pm.expect(json.data.id).to.eql(pm.environment.get('matchId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete match",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/matches/{{matchId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "matches", "{{matchId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success message', () => pm.expect(pm.response.json().message).to.eql('Match deleted successfully'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm deleted match returns 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/matches/{{matchId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "matches", "{{matchId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Match not found message', () => pm.expect(pm.response.json().message).to.eql('Match not found'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - Search and Filters",
+      "item": [
+        {
+          "name": "Search pitches by name/location",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pitches?search=lekki",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pitches"],
+              "query": [{ "key": "search", "value": "lekki" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const results = pm.response.json().data;",
+                  "pm.test('results mention lekki', () => { pm.expect(results.length).to.be.above(0); results.forEach(p => pm.expect((p.name + ' ' + p.location).toLowerCase()).to.include('lekki')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter pitches by city",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pitches?city=Abuja",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pitches"],
+              "query": [{ "key": "city", "value": "Abuja" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('all results are Abuja', () => pm.response.json().data.forEach(p => pm.expect(p.city).to.eql('Abuja')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter pitches by price range",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pitches?minPrice=10000&maxPrice=20000",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pitches"],
+              "query": [
+                { "key": "minPrice", "value": "10000" },
+                { "key": "maxPrice", "value": "20000" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('prices within range', () => pm.response.json().data.forEach(p => { pm.expect(p.pricePerHour).to.be.at.least(10000); pm.expect(p.pricePerHour).to.be.at.most(20000); }));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter pitches by type",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pitches?pitchType=5-a-side",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pitches"],
+              "query": [{ "key": "pitchType", "value": "5-a-side" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('all results are 5-a-side', () => pm.response.json().data.forEach(p => pm.expect(p.pitchType).to.eql('5-a-side')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter matches by location",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/matches?location=Enugu",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "matches"],
+              "query": [{ "key": "location", "value": "Enugu" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('all results are Enugu', () => pm.response.json().data.forEach(m => pm.expect(m.location).to.eql('Enugu')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter matches by status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/matches?status=upcoming",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "matches"],
+              "query": [{ "key": "status", "value": "upcoming" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('all results upcoming', () => pm.response.json().data.forEach(m => pm.expect(m.status).to.eql('upcoming')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter matches by competition",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/matches?competition=Pitchly%20Cup",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "matches"],
+              "query": [{ "key": "competition", "value": "Pitchly Cup" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('all results are Pitchly Cup', () => pm.response.json().data.forEach(m => pm.expect(m.competition).to.eql('Pitchly Cup')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pagination - page 1 limit 2",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pitches?page=1&limit=2",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pitches"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "2" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('returns at most 2 items', () => pm.expect(json.data.length).to.be.at.most(2));",
+                  "pm.test('pagination reflects limit', () => { pm.expect(json.pagination.limit).to.eql(2); pm.expect(json.pagination.page).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 - Error Handling",
+      "item": [
+        {
+          "name": "Create pitch - missing required fields",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Incomplete Pitch\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pitches",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pitches"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "const json = pm.response.json();",
+                  "pm.test('success is false', () => pm.expect(json.success).to.eql(false));",
+                  "pm.test('errors array lists missing fields', () => { pm.expect(json.errors).to.be.an('array'); pm.expect(json.errors.length).to.be.above(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create pitch - negative price",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bad Price Pitch\",\n  \"location\": \"Nowhere\",\n  \"city\": \"Lagos\",\n  \"state\": \"Lagos\",\n  \"pricePerHour\": -500,\n  \"capacity\": 10,\n  \"pitchType\": \"5-a-side\",\n  \"surfaceType\": \"Concrete\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pitches",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pitches"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error mentions pricePerHour', () => pm.expect(pm.response.json().errors.join(' ')).to.include('pricePerHour'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create match - invalid match date",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"homeTeam\": \"Date Test FC\",\n  \"awayTeam\": \"Time Test United\",\n  \"competition\": \"Pitchly Premier League\",\n  \"stadium\": \"Test Arena\",\n  \"location\": \"Abuja\",\n  \"matchDate\": \"2027-13-99\",\n  \"kickoffTime\": \"25:99\",\n  \"status\": \"upcoming\",\n  \"ticketCategories\": [\n    { \"name\": \"Regular\", \"price\": 1000, \"totalQuantity\": 10, \"availableQuantity\": 10 }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/matches",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "matches"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('errors mention date and time', () => { const e = pm.response.json().errors.join(' '); pm.expect(e).to.include('matchDate'); pm.expect(e).to.include('kickoffTime'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create match - invalid ticket quantities",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"homeTeam\": \"Qty Test FC\",\n  \"awayTeam\": \"Overflow Rovers\",\n  \"competition\": \"Pitchly Cup\",\n  \"stadium\": \"Test Arena\",\n  \"location\": \"Ibadan\",\n  \"matchDate\": \"2027-04-01\",\n  \"kickoffTime\": \"16:00\",\n  \"status\": \"upcoming\",\n  \"ticketCategories\": [\n    { \"name\": \"VIP\", \"price\": 5000, \"totalQuantity\": 10, \"availableQuantity\": 99 }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/matches",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "matches"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error mentions availableQuantity', () => pm.expect(pm.response.json().errors.join(' ')).to.include('availableQuantity'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get non-existent pitch",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pitches/00000000-0000-0000-0000-000000000000",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pitches", "00000000-0000-0000-0000-000000000000"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Pitch not found message', () => pm.expect(pm.response.json().message).to.eql('Pitch not found'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get non-existent match",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/matches/00000000-0000-0000-0000-000000000000",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "matches", "00000000-0000-0000-0000-000000000000"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Match not found message', () => pm.expect(pm.response.json().message).to.eql('Match not found'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update pitch - read-only id field rejected",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"hacked-id\",\n  \"pricePerHour\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pitches/{{pitchId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pitches", "{{pitchId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error mentions read-only id', () => pm.expect(pm.response.json().errors.join(' ')).to.include('id'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid request body - not JSON object",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "[1, 2, 3]"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pitches",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pitches"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('success is false', () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid query parameter - bad page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pitches?page=abc",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "pitches"],
+              "query": [{ "key": "page", "value": "abc" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('message mentions query parameters', () => pm.expect(pm.response.json().message).to.eql('Invalid query parameters'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown route returns 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/this-route-does-not-exist",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "this-route-does-not-exist"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('success is false', () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
