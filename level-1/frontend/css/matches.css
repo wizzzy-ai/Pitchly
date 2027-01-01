@@ -1,0 +1,136 @@
+/* Pitchly Matches Page Styles */
+/* ==================================== */
+
+.matches-page {
+  padding: 40px 0;
+}
+
+/* Filters Section */
+.match-filters {
+  background: var(--light-bg);
+  padding: 2rem;
+  border-radius: var(--card-radius);
+  margin-bottom: 3rem;
+}
+
+.match-filters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Matches List */
+.matches-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.match-list-card {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 2rem;
+  background: var(--white);
+  border-radius: var(--card-radius);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: all var(--transition-normal);
+}
+
+.match-list-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.match-list-teams {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex: 1;
+}
+
+.match-list-badge {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--light-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.match-list-badge svg {
+  width: 100%;
+  height: 100%;
+}
+
+.match-list-team-name {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: var(--deep-black-green);
+  min-width: 140px;
+}
+
+.match-list-vs {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: var(--secondary-text);
+  padding: 0 1rem;
+}
+
+.match-list-info {
+  text-align: center;
+  min-width: 180px;
+}
+
+.match-list-date {
+  font-size: 0.95rem;
+  color: var(--deep-black-green);
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.match-list-time {
+  font-size: 0.875rem;
+  color: var(--secondary-text);
+  margin-bottom: 0.25rem;
+}
+
+.match-list-stadium {
+  font-size: 0.8rem;
+  color: var(--secondary-text);
+}
+
+.match-list-price {
+  text-align: right;
+  min-width: 120px;
+}
+
+.match-list-price-label {
+  font-size: 0.75rem;
+  color: var(--secondary-text);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.match-list-price-value {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--primary-emerald);
+}
+
+.match-list-card-link:focus-visible {
+  outline: 3px solid var(--primary-emerald);
+  outline-offset: 3px;
+}
+
+.match-list-card .skeleton-line {
+  min-width: 90px;
+}

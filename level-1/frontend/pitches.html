@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Find and book football pitches across Nigeria with Pitchly.">
+  <title>Find a Pitch - Pitchly</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pitches.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="main-nav">
+    <div class="container nav-container">
+      <a href="index.html" class="nav-logo">
+        <img src="assets/logo/pitchly-logo.svg" alt="Pitchly Logo" class="logo-img">
+        <span class="logo-text">Pitchly</span>
+      </a>
+      
+      <ul class="nav-links">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="pitches.html" class="nav-link">Find a Pitch</a></li>
+        <li><a href="matches.html" class="nav-link">Matches</a></li>
+        <li><a href="index.html#how-it-works" class="nav-link">How It Works</a></li>
+      </ul>
+      
+      <div class="nav-actions">
+        <button class="btn btn-outline auth-btn">Sign In</button>
+        <button class="btn btn-primary auth-btn">Get Started</button>
+        <button class="mobile-toggle" aria-label="Toggle menu">
+          <img src="assets/icons/menu.svg" alt="Menu" class="icon menu-icon">
+          <img src="assets/icons/close.svg" alt="Close" class="icon close-icon hidden">
+        </button>
+      </div>
+    </div>
+    
+    <div class="mobile-menu">
+      <ul class="mobile-links">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="pitches.html" class="nav-link">Find a Pitch</a></li>
+        <li><a href="matches.html" class="nav-link">Matches</a></li>
+        <li><a href="index.html#how-it-works" class="nav-link">How It Works</a></li>
+        <li><button class="btn btn-outline auth-btn">Sign In</button></li>
+        <li><button class="btn btn-primary auth-btn">Get Started</button></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Page Header -->
+  <section class="pitches-page">
+    <div class="container">
+      <div class="page-header">
+        <h1 class="page-title">Find a Pitch</h1>
+        <p class="page-subtitle">Discover football pitches across Nigeria</p>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters-section">
+        <div class="filters-grid">
+          <div class="filter-group">
+            <label class="filter-label">Search</label>
+            <input type="text" id="search-input" class="filter-input" placeholder="Search by name or location">
+          </div>
+          
+          <div class="filter-group">
+            <label class="filter-label">City</label>
+            <select id="city-select" class="filter-select">
+              <option value="">All Cities</option>
+              <option value="Lagos">Lagos</option>
+              <option value="Abuja">Abuja</option>
+              <option value="Port Harcourt">Port Harcourt</option>
+              <option value="Ibadan">Ibadan</option>
+              <option value="Enugu">Enugu</option>
+              <option value="Kaduna">Kaduna</option>
+            </select>
+          </div>
+          
+          <div class="filter-group">
+            <label class="filter-label">Pitch Type</label>
+            <select id="type-select" class="filter-select">
+              <option value="">All Types</option>
+              <option value="5-a-side">5-a-side</option>
+              <option value="7-a-side">7-a-side</option>
+              <option value="11-a-side">11-a-side</option>
+            </select>
+          </div>
+          
+          <div class="filter-group">
+            <label class="filter-label">Surface Type</label>
+            <select id="surface-select" class="filter-select">
+              <option value="">All Surfaces</option>
+              <option value="Artificial Turf">Artificial Turf</option>
+              <option value="Natural Grass">Natural Grass</option>
+              <option value="Concrete">Concrete</option>
+            </select>
+          </div>
+          
+          <div class="filter-row">
+            <div class="filter-group">
+              <label class="filter-label">Min Price (₦)</label>
+              <input type="number" id="min-price" class="filter-input" placeholder="0" min="0">
+            </div>
+            <div class="filter-group">
+              <label class="filter-label">Max Price (₦)</label>
+              <input type="number" id="max-price" class="filter-input" placeholder="50000" min="0">
+            </div>
+          </div>
+          
+          <div class="filter-group">
+            <label class="filter-label">Availability</label>
+            <select id="availability-select" class="filter-select">
+              <option value="">All</option>
+              <option value="true">Available Only</option>
+              <option value="false">Unavailable Only</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="filters-actions">
+          <button id="apply-filters" class="btn btn-primary">Apply Filters</button>
+          <button id="clear-filters" class="btn btn-outline">Clear Filters</button>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="results-header">
+        <p class="results-count" id="results-count">Showing 8 pitches</p>
+        <select id="sort-select" class="sort-select">
+          <option value="name-asc">Name (A-Z)</option>
+          <option value="name-desc">Name (Z-A)</option>
+          <option value="price-asc">Price (Low to High)</option>
+          <option value="price-desc">Price (High to Low)</option>
+        </select>
+      </div>
+
+      <div class="pitches-list-grid" id="pitches-grid">
+        <!-- Pitches loaded by JS -->
+      </div>
+
+      <div class="pagination" id="pagination">
+        <!-- Pagination loaded by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <img src="assets/logo/pitchly-logo.svg" alt="Pitchly Logo">
+            <span class="footer-logo-text">Pitchly</span>
+          </div>
+          <p class="footer-description">
+            Book football pitches and buy match tickets across Nigeria. Your game. Your pitch.
+          </p>
+        </div>
+        
+        <div>
+          <h4 class="footer-heading">Explore</h4>
+          <ul class="footer-links">
+            <li><a href="pitches.html">Find a Pitch</a></li>
+            <li><a href="matches.html">Matches</a></li>
+            <li><a href="index.html#how-it-works">How It Works</a></li>
+          </ul>
+        </div>
+        
+        <div>
+          <h4 class="footer-heading">Company</h4>
+          <ul class="footer-links">
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Partners</a></li>
+            <li><a href="#">Careers</a></li>
+          </ul>
+        </div>
+        
+        <div>
+          <h4 class="footer-heading">Support</h4>
+          <ul class="footer-links">
+            <li><a href="#">Help Center</a></li>
+            <li><a href="#">Contact Us</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="footer-bottom">
+        <p>&copy; <span class="copyright-year">2027</span> Pitchly. All rights reserved.</p>
+        <p>Built for Codveda Technologies Internship</p>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="js/pitches.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" fill="none">
+  <!-- Football pitch shaped P -->
+  <rect x="8" y="8" width="44" height="44" rx="8" fill="#00854A"/>
+  <path d="M20 20 L20 40 L32 40 L32 34 L26 34 L26 20 Z" fill="white"/>
+  <!-- Pitch markings -->
+  <rect x="12" y="24" width="8" height="12" stroke="white" stroke-width="1.5" fill="none" rx="1"/>
+  <circle cx="30" cy="30" r="4" stroke="white" stroke-width="1.5" fill="none"/>
+</svg>

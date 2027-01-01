@@ -20,6 +20,7 @@ const applyFilters = (list, filters) => {
     if (!matchesSearch(pitch, filters.search)) return false;
     if (filters.city && pitch.city.toLowerCase() !== filters.city.toLowerCase()) return false;
     if (filters.pitchType && pitch.pitchType !== filters.pitchType) return false;
+    if (filters.surfaceType && pitch.surfaceType !== filters.surfaceType) return false;
     if (filters.isAvailable !== undefined && pitch.isAvailable !== filters.isAvailable) return false;
     if (filters.minPrice !== undefined && pitch.pricePerHour < filters.minPrice) return false;
     if (filters.maxPrice !== undefined && pitch.pricePerHour > filters.maxPrice) return false;
@@ -39,9 +40,16 @@ const paginate = (list, page, limit) => {
 
 export const pitchService = {
   list(filters = {}) {
-    const { page = 1, limit = 10, ...rest } = filters;
+    const { page = 1, limit = 10, sort = 'name-asc', ...rest } = filters;
     const filtered = applyFilters(store, rest);
-    return paginate(filtered, page, limit);
+    const [field, direction] = sort.split('-');
+    const sorted = filtered.sort((a, b) => {
+      const comparison = field === 'price'
+        ? a.pricePerHour - b.pricePerHour
+        : a.name.localeCompare(b.name);
+      return direction === 'desc' ? -comparison : comparison;
+    });
+    return paginate(sorted, page, limit);
   },
 
   getById(id) {

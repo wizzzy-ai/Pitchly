@@ -22,6 +22,10 @@ Environment variables (`.env`, see `.env.example`):
 |------------|---------------|------------------------|
 | `PORT`     | `5000`        | Port the API listens on |
 | `NODE_ENV` | `development` | Runtime environment     |
+| `FRONTEND_ORIGINS` | `http://localhost:5500,http://127.0.0.1:5500` | Comma-separated browser origins allowed by CORS |
+
+Only the configured frontend origins receive CORS permission. Requests without
+an `Origin` header, such as Postman and local Node tests, remain usable.
 
 ## Response conventions
 
@@ -111,9 +115,11 @@ Allowed `surfaceType` values: `Natural Grass`, `Artificial Turf`, `Concrete`.
 | `search`      | string  | Matches name or location (case-insensitive)  |
 | `city`        | string  | Exact city match (case-insensitive)          |
 | `pitchType`   | enum    | `5-a-side`, `7-a-side`, `11-a-side`          |
+| `surfaceType` | enum    | `Natural Grass`, `Artificial Turf`, `Concrete` |
 | `isAvailable` | boolean | `true` or `false`                            |
 | `minPrice`    | number  | Minimum `pricePerHour` (NGN)                 |
 | `maxPrice`    | number  | Maximum `pricePerHour` (NGN)                 |
+| `sort`        | enum    | `name-asc` (default), `name-desc`, `price-asc`, `price-desc` |
 | `page`        | integer | Page number (default `1`)                    |
 | `limit`       | integer | Items per page, max `100` (default `10`)     |
 
@@ -123,6 +129,7 @@ Examples:
 curl "http://localhost:5000/api/pitches?city=Lagos&pitchType=5-a-side"
 curl "http://localhost:5000/api/pitches?minPrice=10000&maxPrice=20000&page=1&limit=5"
 curl "http://localhost:5000/api/pitches?search=lekki"
+curl "http://localhost:5000/api/pitches?surfaceType=Artificial%20Turf&sort=price-asc&page=1&limit=6"
 ```
 
 ### Create pitch — `POST /api/pitches`
@@ -226,6 +233,9 @@ Allowed ticket category `name` values: `Regular`, `Premium`, `VIP`, `VVIP`.
 | `status`       | enum   | `upcoming`, `live`, `completed`, `cancelled`|
 | `page`         | int    | Page number (default `1`)                   |
 | `limit`        | int    | Items per page, max `100` (default `10`)    |
+
+Match listing is ordered by kickoff date and time before pagination.
+All filters are applied before page slicing.
 
 ```bash
 curl "http://localhost:5000/api/matches?status=upcoming&competition=Pitchly%20Cup"

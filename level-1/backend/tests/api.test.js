@@ -9,7 +9,11 @@ const api = (path, options = {}) =>
   fetch(`${baseUrl}${path}`, {
     headers: { 'Content-Type': 'application/json' },
     ...options,
-  }).then(async (res) => ({ status: res.status, body: await res.json() }));
+  }).then(async (res) => ({
+    status: res.status,
+    body: await res.json(),
+    headers: Object.fromEntries(res.headers.entries()),
+  }));
 
 before(async () => {
   await new Promise((resolve) => {
@@ -35,6 +39,14 @@ test('GET /api/health returns healthy status', async () => {
   const { status, body } = await api('/api/health');
   assert.equal(status, 200);
   assert.equal(body.status, 'healthy');
+});
+
+test('CORS allows configured local frontend origin only', async () => {
+  const allowed = await api('/api/health', { headers: { Origin: 'http://localhost:5500' } });
+  assert.equal(allowed.status, 200);
+  assert.equal(allowed.headers['access-control-allow-origin'], 'http://localhost:5500');
+  const rejected = await api('/api/health', { headers: { Origin: 'https://example.invalid' } });
+  assert.equal(rejected.headers['access-control-allow-origin'], undefined);
 });
 
 test('unknown route returns JSON 404', async () => {
@@ -170,6 +182,17 @@ test('pitch search, filters and pagination work', async () => {
   const type = await api('/api/pitches?pitchType=11-a-side');
   assert.ok(type.body.data.every((p) => p.pitchType === '11-a-side'));
 
+  const surface = await api('/api/pitches?surfaceType=Concrete');
+  assert.ok(surface.body.data.every((p) => p.surfaceType === 'Concrete'));
+
+  const sortedByPrice = await api('/api/pitches?sort=price-asc');
+  assert.deepEqual(
+    sortedByPrice.body.data.map((p) => p.pricePerHour),
+    [...sortedByPrice.body.data.map((p) => p.pricePerHour)].sort((a, b) => a - b),
+  );
+  const badSort = await api('/api/pitches?sort=invalid');
+  assert.equal(badSort.status, 400);
+
   const avail = await api('/api/pitches?isAvailable=false');
   assert.ok(avail.body.data.every((p) => p.isAvailable === false));
 
@@ -281,4 +304,10 @@ test('match filters work (search, competition, date, status)', async () => {
 
   const badStatus = await api('/api/matches?status=bogus');
   assert.equal(badStatus.status, 400);
+});
+
+test('matches are ordered by kickoff date and time before pagination', async () => {
+  const { body } = await api('/api/matches?limit=100');
+  const kickoffTimes = body.data.map((match) => `${match.matchDate}T${match.kickoffTime}`);
+  assert.deepEqual(kickoffTimes, [...kickoffTimes].sort());
 });

@@ -11,7 +11,15 @@ import matchRoutes from './routes/matchRoutes.js';
 
 const app = express();
 
-app.use(cors());
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || config.frontendOrigins.includes(origin)) {
+      callback(null, true);
+      return;
+    }
+    callback(null, false);
+  },
+}));
 app.use(express.json());
 app.use(requestLogger);
 

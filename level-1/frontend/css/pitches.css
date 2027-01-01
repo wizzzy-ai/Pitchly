@@ -1,0 +1,182 @@
+/* Pitchly Pitches Page Styles */
+/* ==================================== */
+
+.pitches-page {
+  padding: 40px 0;
+}
+
+.page-header {
+  margin-bottom: 3rem;
+}
+
+.page-title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin-bottom: 0.5rem;
+}
+
+.page-subtitle {
+  color: var(--secondary-text);
+  font-size: 1.125rem;
+}
+
+/* Filters Section */
+.filters-section {
+  background: var(--light-bg);
+  padding: 2rem;
+  border-radius: var(--card-radius);
+  margin-bottom: 3rem;
+}
+
+.filters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.filter-label {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--deep-black-green);
+}
+
+.filter-input,
+.filter-select {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--btn-radius);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  background: var(--white);
+  transition: border-color var(--transition-fast);
+}
+
+.filter-input:focus,
+.filter-select:focus {
+  outline: none;
+  border-color: var(--primary-emerald);
+}
+
+.filter-row {
+  display: flex;
+  gap: 1rem;
+}
+
+.filter-row .filter-group {
+  flex: 1;
+}
+
+.filters-actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* Results Header */
+.results-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.results-count {
+  color: var(--secondary-text);
+  font-size: 0.95rem;
+}
+
+.sort-select {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--btn-radius);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  background: var(--white);
+}
+
+/* Pitches Grid */
+.pitches-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 3rem;
+}
+
+.pagination-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-color);
+  border-radius: var(--btn-radius);
+  background: var(--white);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--deep-black-green);
+}
+
+.pagination-btn:hover:not(:disabled) {
+  border-color: var(--primary-emerald);
+  color: var(--primary-emerald);
+}
+
+.pagination-btn.active {
+  background: var(--primary-emerald);
+  color: var(--white);
+  border-color: var(--primary-emerald);
+}
+
+.pagination-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: var(--light-bg);
+  border-radius: var(--card-radius);
+}
+
+.empty-state-icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 1.5rem;
+  opacity: 0.3;
+}
+
+.empty-state-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: var(--deep-black-green);
+}
+
+.empty-state-description {
+  color: var(--secondary-text);
+  margin-bottom: 1.5rem;
+}
+
+.pitches-list-grid .loading-card .card-image {
+  aspect-ratio: 16/9;
+}

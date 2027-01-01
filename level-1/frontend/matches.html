@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Buy football match tickets across Nigeria with Pitchly.">
+  <title>Matches - Pitchly</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/matches.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <nav class="main-nav">
+    <div class="container nav-container">
+      <a href="index.html" class="nav-logo">
+        <img src="assets/logo/pitchly-logo.svg" alt="Pitchly Logo" class="logo-img">
+        <span class="logo-text">Pitchly</span>
+      </a>
+      
+      <ul class="nav-links">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="pitches.html" class="nav-link">Find a Pitch</a></li>
+        <li><a href="matches.html" class="nav-link">Matches</a></li>
+        <li><a href="index.html#how-it-works" class="nav-link">How It Works</a></li>
+      </ul>
+      
+      <div class="nav-actions">
+        <button class="btn btn-outline auth-btn">Sign In</button>
+        <button class="btn btn-primary auth-btn">Get Started</button>
+        <button class="mobile-toggle" aria-label="Toggle menu">
+          <img src="assets/icons/menu.svg" alt="Menu" class="icon menu-icon">
+          <img src="assets/icons/close.svg" alt="Close" class="icon close-icon hidden">
+        </button>
+      </div>
+    </div>
+    
+    <div class="mobile-menu">
+      <ul class="mobile-links">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="pitches.html" class="nav-link">Find a Pitch</a></li>
+        <li><a href="matches.html" class="nav-link">Matches</a></li>
+        <li><a href="index.html#how-it-works" class="nav-link">How It Works</a></li>
+        <li><button class="btn btn-outline auth-btn">Sign In</button></li>
+        <li><button class="btn btn-primary auth-btn">Get Started</button></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="matches-page">
+    <div class="container">
+      <div class="page-header">
+        <h1 class="page-title">Upcoming Matches</h1>
+        <p class="page-subtitle">Buy tickets for football matches across Nigeria</p>
+      </div>
+
+      <div class="match-filters">
+        <div class="match-filters-grid">
+          <div class="filter-group">
+            <label class="filter-label">Search Teams</label>
+            <input type="text" id="team-search" class="filter-input" placeholder="Search by team name">
+          </div>
+          
+          <div class="filter-group">
+            <label class="filter-label">Competition</label>
+            <select id="competition-select" class="filter-select">
+              <option value="">All Competitions</option>
+              <option value="Pitchly Premier League">Pitchly Premier League</option>
+              <option value="Pitchly Cup">Pitchly Cup</option>
+            </select>
+          </div>
+          
+          <div class="filter-group">
+            <label class="filter-label">Location</label>
+            <select id="location-select" class="filter-select">
+              <option value="">All Locations</option>
+              <option value="Lagos">Lagos</option>
+              <option value="Abuja">Abuja</option>
+              <option value="Port Harcourt">Port Harcourt</option>
+              <option value="Enugu">Enugu</option>
+              <option value="Kaduna">Kaduna</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="match-date-filter">Match Date</label>
+            <input type="date" id="match-date-filter" class="filter-input">
+          </div>
+          
+          <div class="filter-group">
+            <label class="filter-label">Status</label>
+            <select id="status-select" class="filter-select">
+              <option value="">All Status</option>
+              <option value="upcoming">Upcoming</option>
+              <option value="live">Live</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="filters-actions">
+          <button id="apply-match-filters" class="btn btn-primary">Apply Filters</button>
+          <button id="clear-match-filters" class="btn btn-outline">Clear Filters</button>
+        </div>
+      </div>
+
+      <div class="results-header">
+        <p class="results-count" id="match-results-count">Showing 8 matches</p>
+      </div>
+
+      <div class="matches-list" id="matches-list">
+        <!-- Matches loaded by JS -->
+      </div>
+
+      <div class="pagination" id="match-pagination"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <img src="assets/logo/pitchly-logo.svg" alt="Pitchly Logo">
+            <span class="footer-logo-text">Pitchly</span>
+          </div>
+          <p class="footer-description">
+            Book football pitches and buy match tickets across Nigeria. Your game. Your pitch.
+          </p>
+        </div>
+        
+        <div>
+          <h4 class="footer-heading">Explore</h4>
+          <ul class="footer-links">
+            <li><a href="pitches.html">Find a Pitch</a></li>
+            <li><a href="matches.html">Matches</a></li>
+            <li><a href="index.html#how-it-works">How It Works</a></li>
+          </ul>
+        </div>
+        
+        <div>
+          <h4 class="footer-heading">Company</h4>
+          <ul class="footer-links">
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Partners</a></li>
+            <li><a href="#">Careers</a></li>
+          </ul>
+        </div>
+        
+        <div>
+          <h4 class="footer-heading">Support</h4>
+          <ul class="footer-links">
+            <li><a href="#">Help Center</a></li>
+            <li><a href="#">Contact Us</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="footer-bottom">
+        <p>&copy; <span class="copyright-year">2027</span> Pitchly. All rights reserved.</p>
+        <p>Built for Codveda Technologies Internship</p>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="js/matches.js"></script>
+</body>
+</html>

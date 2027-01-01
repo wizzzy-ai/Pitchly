@@ -1,4 +1,4 @@
-import { PITCH_TYPES } from '../validators/pitchValidator.js';
+import { PITCH_TYPES, SURFACE_TYPES } from '../validators/pitchValidator.js';
 import { MATCH_STATUSES } from '../validators/matchValidator.js';
 
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
@@ -43,6 +43,13 @@ export const validatePitchQuery = (query = {}) => {
       filters.pitchType = query.pitchType;
     }
   }
+  if (query.surfaceType !== undefined) {
+    if (!SURFACE_TYPES.includes(query.surfaceType)) {
+      errors.push(`surfaceType must be one of: ${SURFACE_TYPES.join(', ')}`);
+    } else {
+      filters.surfaceType = query.surfaceType;
+    }
+  }
   if (query.isAvailable !== undefined) {
     if (query.isAvailable === 'true') filters.isAvailable = true;
     else if (query.isAvailable === 'false') filters.isAvailable = false;
@@ -55,6 +62,14 @@ export const validatePitchQuery = (query = {}) => {
   if (query.maxPrice !== undefined) {
     const n = parseOptionalNumber(query.maxPrice, 'maxPrice', errors);
     if (n !== null) filters.maxPrice = n;
+  }
+  if (query.sort !== undefined) {
+    const allowedSorts = ['name-asc', 'name-desc', 'price-asc', 'price-desc'];
+    if (!allowedSorts.includes(query.sort)) {
+      errors.push(`sort must be one of: ${allowedSorts.join(', ')}`);
+    } else {
+      filters.sort = query.sort;
+    }
   }
   if (filters.minPrice !== undefined && filters.maxPrice !== undefined && filters.minPrice > filters.maxPrice) {
     errors.push('minPrice cannot be greater than maxPrice');

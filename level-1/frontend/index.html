@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Pitchly - Book football pitches and buy match tickets across Nigeria. Book. Play. Watch.">
+  <title>Pitchly - Book. Play. Watch.</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="main-nav">
+    <div class="container nav-container">
+      <a href="index.html" class="nav-logo">
+        <img src="assets/logo/pitchly-logo.svg" alt="Pitchly Logo" class="logo-img">
+        <span class="logo-text">Pitchly</span>
+      </a>
+      
+      <ul class="nav-links">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="pitches.html" class="nav-link">Find a Pitch</a></li>
+        <li><a href="matches.html" class="nav-link">Matches</a></li>
+        <li><a href="#how-it-works" class="nav-link">How It Works</a></li>
+      </ul>
+      
+      <div class="nav-actions">
+        <button class="btn btn-outline auth-btn">Sign In</button>
+        <button class="btn btn-primary auth-btn">Get Started</button>
+        <button class="mobile-toggle" aria-label="Toggle menu">
+          <img src="assets/icons/menu.svg" alt="Menu" class="icon menu-icon">
+          <img src="assets/icons/close.svg" alt="Close" class="icon close-icon hidden">
+        </button>
+      </div>
+    </div>
+    
+    <!-- Mobile Menu -->
+    <div class="mobile-menu">
+      <ul class="mobile-links">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="pitches.html" class="nav-link">Find a Pitch</a></li>
+        <li><a href="matches.html" class="nav-link">Matches</a></li>
+        <li><a href="#how-it-works" class="nav-link">How It Works</a></li>
+        <li><button class="btn btn-outline auth-btn">Sign In</button></li>
+        <li><button class="btn btn-primary auth-btn">Get Started</button></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-container">
+      <div class="hero-content">
+        <div class="hero-tagline">
+          <span>BOOK. PLAY. WATCH.</span>
+        </div>
+        <h1 class="hero-headline">
+          <span class="line-1">Your game.</span>
+          <span class="line-2">Your pitch.</span>
+        </h1>
+        <p class="hero-description">
+          Book football pitches and buy match tickets across Nigeria.
+        </p>
+        <div class="hero-buttons">
+          <a href="pitches.html" class="btn btn-primary btn-lg">
+            Find a pitch
+            <img src="assets/icons/arrow-right.svg" alt="Arrow" class="icon">
+          </a>
+          <a href="matches.html" class="btn btn-outline btn-lg">
+            <img src="assets/icons/ticket.svg" alt="Ticket" class="icon">
+            Buy tickets
+          </a>
+        </div>
+      </div>
+      
+      <div class="hero-image-wrapper">
+        <div class="hero-accent"></div>
+        <div class="hero-image">
+          <img src="https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=800&q=80" alt="Football player on pitch" loading="eager">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Popular Pitches -->
+  <section class="popular-pitches section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Popular pitches</h2>
+        <a href="pitches.html" class="section-link">
+          View all
+          <img src="assets/icons/arrow-right.svg" alt="Arrow" class="icon">
+        </a>
+      </div>
+      
+      <div class="pitches-grid" id="pitches-grid">
+        <!-- Pitches will be loaded by JavaScript -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Upcoming Matches -->
+  <section class="upcoming-matches section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Upcoming matches</h2>
+        <a href="matches.html" class="section-link">
+          View all
+          <img src="assets/icons/arrow-right.svg" alt="Arrow" class="icon">
+        </a>
+      </div>
+      
+      <div class="matches-grid" id="matches-grid">
+        <!-- Matches will be loaded by JavaScript -->
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="how-it-works section" id="how-it-works">
+    <div class="container">
+      <div class="section-header text-center" style="justify-content: center;">
+        <h2 class="section-title">How it works</h2>
+      </div>
+      
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-number">01</div>
+          <h3 class="step-title">Discover</h3>
+          <p class="step-description">Find nearby football pitches or upcoming matches across Nigeria.</p>
+        </div>
+        
+        <div class="step-card">
+          <div class="step-number">02</div>
+          <h3 class="step-title">Choose</h3>
+          <p class="step-description">Select your preferred pitch, time slot or ticket category.</p>
+        </div>
+        
+        <div class="step-card">
+          <div class="step-number">03</div>
+          <h3 class="step-title">Play or Watch</h3>
+          <p class="step-description">Enjoy your football experience with easy booking.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Organizer CTA -->
+  <section class="organizer-cta section">
+    <div class="container">
+      <div class="cta-content">
+        <h2 class="cta-title">Own a pitch or organise football matches?</h2>
+        <p class="cta-description">
+          Reach more players, manage bookings and connect with football fans across Nigeria.
+        </p>
+        <button class="btn btn-white btn-lg auth-btn">Become a partner</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq section">
+    <div class="container">
+      <div class="section-header text-center" style="justify-content: center;">
+        <h2 class="section-title">Frequently asked questions</h2>
+      </div>
+      
+      <div class="faq-grid">
+        <div class="faq-item">
+          <button class="faq-question">How do I book a football pitch?</button>
+          <div class="faq-answer">
+            <p>Browse our pitches page, select your preferred pitch, choose a date and time slot, and complete your booking. Currently this is a demonstration - real bookings will be available soon.</p>
+          </div>
+        </div>
+        
+        <div class="faq-item">
+          <button class="faq-question">How can I purchase match tickets?</button>
+          <div class="faq-answer">
+            <p>View upcoming matches, select your preferred ticket category (Regular, Premium, VIP, or VVIP), choose your quantity, and proceed to checkout. Ticket purchasing is coming soon.</p>
+          </div>
+        </div>
+        
+        <div class="faq-item">
+          <button class="faq-question">Can I cancel a reservation?</button>
+          <div class="faq-answer">
+            <p>Cancellation policies will be implemented when real booking functionality is added. For now, this is a demonstration of the interface.</p>
+          </div>
+        </div>
+        
+        <div class="faq-item">
+          <button class="faq-question">How do I receive my tickets?</button>
+          <div class="faq-answer">
+            <p>Digital tickets will be delivered to your account after purchase. You'll be able to access them via the app and present QR codes at the venue.</p>
+          </div>
+        </div>
+        
+        <div class="faq-item">
+          <button class="faq-question">How can I list my football pitch?</button>
+          <div class="faq-answer">
+            <p>Pitch owners can partner with Pitchly to list their venues. Contact us to become a partner and reach more players. This feature is coming soon.</p>
+          </div>
+        </div>
+        
+        <div class="faq-item">
+          <button class="faq-question">Is Pitchly available outside Lagos?</button>
+          <div class="faq-answer">
+            <p>Yes! We're currently demonstrating pitches and matches in Lagos, Abuja, Port Harcourt, Ibadan, Enugu, and Kaduna. We plan to expand to more cities across Nigeria.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <img src="assets/logo/pitchly-logo.svg" alt="Pitchly Logo">
+            <span class="footer-logo-text">Pitchly</span>
+          </div>
+          <p class="footer-description">
+            Book football pitches and buy match tickets across Nigeria. Your game. Your pitch.
+          </p>
+        </div>
+        
+        <div>
+          <h4 class="footer-heading">Explore</h4>
+          <ul class="footer-links">
+            <li><a href="pitches.html">Find a Pitch</a></li>
+            <li><a href="matches.html">Matches</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+          </ul>
+        </div>
+        
+        <div>
+          <h4 class="footer-heading">Company</h4>
+          <ul class="footer-links">
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Partners</a></li>
+            <li><a href="#">Careers</a></li>
+          </ul>
+        </div>
+        
+        <div>
+          <h4 class="footer-heading">Support</h4>
+          <ul class="footer-links">
+            <li><a href="#">Help Center</a></li>
+            <li><a href="#">Contact Us</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="footer-bottom">
+        <p>&copy; <span class="copyright-year">2027</span> Pitchly. All rights reserved.</p>
+        <p>Built for Codveda Technologies Internship</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JavaScript -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

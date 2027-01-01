@@ -48,7 +48,9 @@ export const matchService = {
   list(filters = {}) {
     const { page = 1, limit = 10, ...rest } = filters;
     const filtered = applyFilters(store, rest);
-    return paginate(filtered, page, limit);
+    const chronological = filtered.sort((a, b) =>
+      `${a.matchDate}T${a.kickoffTime}`.localeCompare(`${b.matchDate}T${b.kickoffTime}`));
+    return paginate(chronological, page, limit);
   },
 
   getById(id) {
