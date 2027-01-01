@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 export default function Footer() {
   const currentYear = new Date().getFullYear()
   
@@ -20,8 +22,8 @@ export default function Footer() {
           <div>
             <h4 className="font-heading font-bold mb-4">Explore</h4>
             <ul className="space-y-2">
-              <li><a href="/pitches" className="text-white/70 hover:text-white text-sm transition-colors">Find a Pitch</a></li>
-              <li><a href="/matches" className="text-white/70 hover:text-white text-sm transition-colors">Matches</a></li>
+              <li><Link to="/pitches" className="text-white/70 hover:text-white text-sm transition-colors">Find a Pitch</Link></li>
+              <li><Link to="/matches" className="text-white/70 hover:text-white text-sm transition-colors">Matches</Link></li>
             </ul>
           </div>
           
