@@ -6,6 +6,8 @@ import { notFoundHandler } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { getRoot } from './controllers/apiController.js';
 import apiRoutes from './routes/apiRoutes.js';
+import pitchRoutes from './routes/pitchRoutes.js';
+import matchRoutes from './routes/matchRoutes.js';
 
 const app = express();
 
@@ -15,6 +17,8 @@ app.use(requestLogger);
 
 app.get('/', getRoot);
 app.use('/api', apiRoutes);
+app.use('/api/pitches', pitchRoutes);
+app.use('/api/matches', matchRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

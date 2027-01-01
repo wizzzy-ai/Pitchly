@@ -23,8 +23,9 @@ Pitchly/
 
 ## Status
 
-Step 3 — Express backend scaffolded in `level-1/backend` with health checks
-and error handling. Frontend not yet started.
+Step 4 — Express backend with CRUD REST APIs for football pitches and
+matches (in-memory storage). See `docs/api-documentation.md` for the full
+API reference.
 
 ## Backend Setup (`level-1/backend`)
 
