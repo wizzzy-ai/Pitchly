@@ -7,6 +7,7 @@ export async function fetchAPI(endpoint, options = {}) {
     headers: {
       'Content-Type': 'application/json',
     },
+    credentials: 'include',
   }
   
   const config = { ...defaultOptions, ...options }

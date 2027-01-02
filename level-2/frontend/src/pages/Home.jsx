@@ -1,19 +1,18 @@
-import HeroSection from '../components/homepage/HeroSection'
-import PopularPitches from '../components/homepage/PopularPitches'
-import UpcomingMatches from '../components/homepage/UpcomingMatches'
-import HowItWorks from '../components/homepage/HowItWorks'
-import OrganizerCTA from '../components/homepage/OrganizerCTA'
-import FAQSection from '../components/homepage/FAQSection'
+import { Link } from 'react-router-dom'
+import { ArrowRight, MapPin } from 'lucide-react'
+import { usePitches } from '../hooks/usePitches'
+import { useMatches } from '../hooks/useMatches'
 
+const money = value => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', minimumFractionDigits: 0 }).format(value || 0)
+const pitchImages = ['https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=1200&q=85', 'https://images.unsplash.com/photo-1553778263-73a83bab9b0c?auto=format&fit=crop&w=1200&q=85', 'https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=1200&q=85']
 export default function Home() {
-  return (
-    <>
-      <HeroSection />
-      <PopularPitches />
-      <UpcomingMatches />
-      <HowItWorks />
-      <OrganizerCTA />
-      <FAQSection />
-    </>
-  )
+  const { pitches } = usePitches({ isAvailable: true, limit: 3 })
+  const { matches } = useMatches({ status: 'upcoming', limit: 3 })
+  return <>
+    <section className="hero"><img className="hero-image" src="https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?auto=format&fit=crop&w=2000&q=90" alt="Floodlit football pitch" /><div className="hero-content"><div className="eyebrow">The matchday platform · Nigeria</div><h1>Find your<br/><em>next game.</em></h1><p className="hero-copy">Book the pitch, rally the squad, and get closer to the football you love. Pitchly makes every kick-off feel like an event.</p><div className="actions"><Link className="btn btn-primary" to="/pitches">Find a pitch <ArrowRight size={15}/></Link><Link className="btn btn-light-outline" to="/matches">Explore matches</Link></div></div><div className="hero-meta"><div>Built for <strong>players</strong></div><div>Based in <strong>Nigeria</strong></div></div></section>
+    <section className="section"><div className="content-wrap"><div className="section-head"><div><p className="section-kicker">01 / Where the game happens</p><h2 className="section-title">Good pitches<br/>good nights.</h2></div><Link className="text-link" to="/pitches">All pitches <ArrowRight size={15}/></Link></div><div className="pitch-grid">{(pitches.length ? pitches : []).map((pitch, index) => <Link className="pitch-card" to={`/pitches/${pitch.id}`} key={pitch.id}><span className="card-index">0{index + 1}</span><img src={pitch.images?.[0] || pitchImages[index % pitchImages.length]} alt={pitch.name}/><div className="pitch-card-body"><h3>{pitch.name}</h3><p className="muted"><MapPin size={13} style={{verticalAlign:'-2px'}}/> {pitch.city}, {pitch.state}</p><div className="card-foot"><span>{pitch.pitchType || 'Football pitch'}</span><span className="lime">{money(pitch.pricePerHour)} / hr</span></div></div></Link>)}</div>{!pitches.length && <p className="muted">Pitches are loading from the live directory.</p>}</div></section>
+    <section className="section section-dark"><div className="content-wrap"><div className="section-head"><div><p className="section-kicker lime">02 / On the calendar</p><h2 className="section-title">Make it<br/>matchday.</h2></div><Link className="text-link inverted" to="/matches">View fixtures <ArrowRight size={15}/></Link></div>{matches.slice(0,3).map(match => <Link className="match-strip" to={`/matches/${match.id}`} key={match.id}><div className="match-teams"><span>{match.homeTeam}</span><span className="versus">VS</span><span>{match.awayTeam}</span></div><div className="match-meta">{match.competition}<br/>{match.stadium}</div><div className="match-meta">{match.matchDate}<br/>{match.kickoffTime} WAT</div><div className="match-price">{money(match.minPrice)}</div></Link>)}{!matches.length && <p className="muted">Upcoming fixtures are loading from the live directory.</p>}</div></section>
+    <section className="section"><div className="content-wrap"><div className="section-head"><div><p className="section-kicker">03 / The Pitchly way</p><h2 className="section-title">Less admin.<br/>More football.</h2></div></div><div className="steps"><div className="step"><span className="step-no">01 — Discover</span><h3>Find your spot.</h3><p>Search by city, type, surface or availability. Your next five-a-side is closer than you think.</p></div><div className="step"><span className="step-no">02 — Choose</span><h3>Make it yours.</h3><p>Compare the details that matter, pick your slot or ticket category, and get your crew moving.</p></div><div className="step"><span className="step-no">03 — Show up</span><h3>Play the moment.</h3><p>Arrive ready. Pitchly keeps the build-up simple so the football gets all the attention.</p></div></div></div></section>
+    <section className="content-wrap"><div className="cta-band"><p className="section-kicker" style={{color:'#151515'}}>For pitch owners & organisers</p><h2>Put your venue<br/>on the map.</h2><a className="btn btn-dark" href="mailto:partners@pitchly.ng">Become a partner <ArrowRight size={15}/></a></div></section>
+  </>
 }

@@ -1,103 +1,42 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Menu, X } from 'lucide-react'
+import { Menu, X, ArrowUpRight } from 'lucide-react'
+import { useAuth } from '../../hooks/useAuth'
 
 export default function Navbar() {
-  const [isScrolled, setIsScrolled] = useState(false)
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
+  const { user, isAuthenticated, logout, isLoading } = useAuth()
   const location = useLocation()
-
-  useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 50)
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
-
-  useEffect(() => {
-    setIsMobileMenuOpen(false)
-  }, [location])
-
-  const navLinks = [
-    { path: '/', label: 'Home' },
-    { path: '/pitches', label: 'Find a Pitch' },
-    { path: '/matches', label: 'Matches' },
-    { path: '#how-it-works', label: 'How It Works' },
-  ]
-
-  const handleAuthClick = () => {
-    alert('Authentication coming soon in a future update.')
+  useEffect(() => setOpen(false), [location.pathname])
+  const links = [{ path: '/', label: 'Home' }, { path: '/pitches', label: 'Find a pitch' }, { path: '/matches', label: 'Matches' }]
+  const handleLogout = async () => {
+    await logout()
+    setProfileOpen(false)
   }
-
   return (
-    <nav className={`sticky top-0 z-50 bg-white border-b border-brand-border transition-shadow duration-300 ${isScrolled ? 'shadow-lg' : ''}`}>
-      <div className="container mx-auto px-6 py-4 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="w-10 h-10 bg-primary-emerald rounded-lg flex items-center justify-center">
-            <span className="text-white font-bold text-xl">P</span>
+    <header className="site-nav">
+      <div className="nav-inner">
+        <Link to="/" className="brand" aria-label="Pitchly home"><span className="brand-mark"><span>P</span></span>Pitchly</Link>
+        <nav className="nav-links" aria-label="Primary navigation">{links.map(link => <Link className={`nav-link ${location.pathname === link.path ? 'active' : ''}`} to={link.path} key={link.path}>{link.label}</Link>)}</nav>
+        {isLoading ? <div className="nav-cta opacity-60">Loading</div> : isAuthenticated ? (
+          <div className="relative hidden sm:block">
+            <button type="button" onClick={() => setProfileOpen(!profileOpen)} className="nav-cta">
+              <span className="h-7 w-7 rounded-full bg-primary-emerald text-white grid place-items-center text-xs font-bold">{user.firstName?.[0]}{user.lastName?.[0]}</span>
+              {user.firstName}
+            </button>
+            {profileOpen && <div className="absolute right-0 top-12 w-48 rounded-lg border border-border-color bg-white p-2 shadow-lg">
+              <Link to="/account" className="block rounded-md px-3 py-2 text-sm hover:bg-brand-light">My Account</Link>
+              <button type="button" onClick={handleLogout} className="block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-brand-light">Logout</button>
+            </div>}
           </div>
-          <span className="font-heading font-extrabold text-xl text-brand-black">Pitchly</span>
-        </Link>
-        
-        <ul className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
-            <li key={link.path}>
-              <Link 
-                to={link.path} 
-                className={`font-heading font-semibold transition-colors ${
-                  location.pathname === link.path 
-                    ? 'text-primary-emerald relative after:content-[""] after:absolute after:-bottom-1 after:left-0 after:right-0 after:h-0.5 after:bg-primary-emerald' 
-                    : 'text-brand-text hover:text-primary-emerald'
-                }`}
-              >
-                {link.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        
-        <div className="hidden md:flex items-center gap-3">
-          <button onClick={handleAuthClick} className="px-4 py-2 border-2 border-primary-emerald text-primary-emerald rounded-btn font-heading font-semibold hover:bg-primary-emerald hover:text-white transition-all">
-            Sign In
-          </button>
-          <button onClick={handleAuthClick} className="px-4 py-2 bg-primary-emerald text-white rounded-btn font-heading font-semibold hover:bg-primary-dark transition-all">
-            Get Started
-          </button>
-        </div>
-
-        <button 
-          className="md:hidden p-2"
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          aria-label="Toggle menu"
-        >
-          {isMobileMenuOpen ? <X /> : <Menu />}
-        </button>
+        ) : <div className="hidden sm:flex gap-2"><Link className="nav-link px-3" to="/login">Sign In</Link><Link className="nav-cta" to="/register">Get Started</Link></div>}
+        <button className="menu-button" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>{open ? <X size={20} /> : <Menu size={20} />}</button>
       </div>
-
-      {/* Mobile Menu */}
-      <div className={`md:hidden fixed top-[72px] left-0 right-0 bg-white border-b border-brand-border transition-all duration-300 ${isMobileMenuOpen ? 'max-h-screen' : 'max-h-0 overflow-hidden'}`}>
-        <ul className="px-6 py-4 space-y-4">
-          {navLinks.map((link) => (
-            <li key={link.path}>
-              <Link 
-                to={link.path} 
-                className={`block font-heading font-semibold py-2 transition-colors ${
-                  location.pathname === link.path ? 'text-primary-emerald' : 'text-brand-text'
-                }`}
-              >
-                {link.label}
-              </Link>
-            </li>
-          ))}
-          <li className="pt-4 space-y-2">
-            <button onClick={handleAuthClick} className="w-full px-4 py-2 border-2 border-primary-emerald text-primary-emerald rounded-btn font-heading font-semibold">
-              Sign In
-            </button>
-            <button onClick={handleAuthClick} className="w-full px-4 py-2 bg-primary-emerald text-white rounded-btn font-heading font-semibold">
-              Get Started
-            </button>
-          </li>
-        </ul>
-      </div>
-    </nav>
+      {open && <nav className="mobile-drawer">
+        {links.map(link => <Link to={link.path} key={link.path}>{link.label}</Link>)}
+        {isAuthenticated ? <><Link to="/account">My Account</Link><button type="button" onClick={handleLogout}>Logout</button></> : <><Link to="/login">Sign In</Link><Link to="/register">Get Started</Link></>}
+      </nav>}
+    </header>
   )
 }

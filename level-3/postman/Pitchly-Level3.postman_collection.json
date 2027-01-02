@@ -1,0 +1,72 @@
+{
+  "info": {
+    "name": "Pitchly Level 3 Reservations",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5002" },
+    { "key": "pitchId", "value": "" },
+    { "key": "bookingId", "value": "" },
+    { "key": "matchId", "value": "" },
+    { "key": "ticketCategoryId", "value": "" },
+    { "key": "orderId", "value": "" },
+    { "key": "csrfToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health" }
+    },
+    {
+      "name": "Get pitch availability",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/pitches/{{pitchId}}/availability?date=2027-02-01" }
+    },
+    {
+      "name": "Get match ticket availability",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/matches/{{matchId}}/ticket-availability" }
+    },
+    {
+      "name": "Quote ticket order",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"matchId\": \"{{matchId}}\",\n  \"items\": [{ \"ticketCategoryId\": \"{{ticketCategoryId}}\", \"quantity\": 2 }]\n}" },
+        "url": "{{baseUrl}}/api/ticket-orders/quote"
+      }
+    },
+    {
+      "name": "Create booking",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pitchId\": \"{{pitchId}}\",\n  \"date\": \"2027-02-01\",\n  \"startTime\": \"16:00\",\n  \"durationMinutes\": 120,\n  \"numberOfPlayers\": 14,\n  \"customerNotes\": \"Temporary reservation test\"\n}"
+        },
+        "url": "{{baseUrl}}/api/bookings"
+      }
+    },
+    {
+      "name": "My bookings",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/bookings/mine" }
+    },
+    {
+      "name": "Cancel booking",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"cancellationReason\": \"Temporary test cancellation\"\n}" },
+        "url": "{{baseUrl}}/api/bookings/{{bookingId}}/cancel"
+      }
+    }
+  ]
+}

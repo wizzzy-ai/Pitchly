@@ -1,6 +1,8 @@
 import { motion } from 'motion/react'
+import { useNavigate } from 'react-router-dom'
 
 export default function OrganizerCTA() {
+  const navigate = useNavigate()
   return (
     <section className="py-20 bg-primary-emerald relative overflow-hidden">
       <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=1200&q=80')] bg-cover bg-center opacity-15"></div>
@@ -28,7 +30,7 @@ export default function OrganizerCTA() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
-            onClick={() => alert('Partner registration coming soon')}
+            onClick={() => navigate('/register')}
             className="px-8 py-3 bg-white text-primary-emerald rounded-btn font-heading font-semibold hover:bg-brand-light transition-all"
           >
             Become a partner

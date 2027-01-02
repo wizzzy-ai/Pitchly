@@ -1,5 +1,16 @@
 # Pitchly Level 1
 
+## Table of Contents
+
+- [Project overview](#project-overview)
+- [Technologies](#technologies)
+- [Folder structure](#folder-structure)
+- [Installation and startup](#installation)
+- [REST API](#rest-api)
+- [Testing](#testing-results)
+- [Known limitations](#known-limitations)
+- [Documentation links](#documentation-links)
+
 ## Project overview
 
 Pitchly Level 1 is a vanilla HTML, CSS, and JavaScript frontend integrated with
@@ -178,4 +189,11 @@ Static frontend files and JavaScript syntax were checked locally.
 - Authentication is not implemented.
 - Match banner and pitch images may use placeholders or external demonstration URLs.
 - The frontend has no permanent database or deployment configuration.
+
+## Documentation links
+
+- [Main Pitchly README](../README.md)
+- [Level 1 API Postman README](postman/README.md)
+- [API documentation](../docs/api-documentation.md)
+- [Level 1 demo guide](../docs/level-1-demo-guide.md)
 

@@ -1,5 +1,17 @@
 # Pitchly Level 2 — React + Tailwind CSS
 
+## Table of Contents
+
+- [Overview](#overview)
+- [Technologies](#technologies-installed)
+- [Installation](#installation)
+- [Startup](#startup-instructions)
+- [Routes](#available-routes)
+- [Authentication](#authentication-step-11)
+- [Verified status](#verified-status)
+- [Known gaps](#known-gaps)
+- [Documentation](#documentation)
+
 Level 2 of the Pitchly project, transitioning from vanilla HTML/CSS/JS to modern React with Tailwind CSS.
 
 ## Overview
@@ -80,6 +92,18 @@ Create `.env` in `level-2/backend/`:
 ```
 PORT=5001
 NODE_ENV=development
+MONGODB_URI=your-mongodb-atlas-uri
+JWT_SECRET=generated-local-secret
+JWT_EXPIRES_IN=1h
+BCRYPT_ROUNDS=12
+CLIENT_URL=http://localhost:3000
+FRONTEND_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+```
+
+Do not commit `.env`. Generate a JWT secret locally with:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
 ## Available Routes
@@ -92,6 +116,9 @@ NODE_ENV=development
 | `/matches` | Matches | Match listings with search, filters, pagination |
 | `/matches/:id` | MatchDetails | Banner, teams, ticket selection, order summary |
 | `*` | NotFound | 404 page |
+| `/login` | Login | Sign in |
+| `/register` | Register | Create account |
+| `/account` | Account | Protected account page |
 
 ## React Architecture
 
@@ -193,3 +220,54 @@ dist/assets/index-*.js          322.59 kB | gzip: 99.59 kB
 ## Next Steps
 
 Step 10 will refine the visual design with motion polish, additional micro-interactions, and final responsiveness tweaks to match the reference image exactly.
+
+## Authentication (Step 11)
+
+The backend supports registration, login, current-user restoration and logout.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/auth/csrf` | Issue a CSRF token |
+| POST | `/api/auth/register` | Create a regular USER account |
+| POST | `/api/auth/login` | Authenticate and set an HTTP-only cookie |
+| GET | `/api/auth/me` | Restore the authenticated profile |
+| POST | `/api/auth/logout` | Revoke the current session and clear the cookie |
+
+JWTs are signed with a backend-only secret, expire after one hour, and are
+stored in an HTTP-only cookie. Passwords are hashed with bcrypt and never
+returned by API responses. Login and registration are rate-limited.
+
+See `docs/authentication.md` for the beginner-friendly flow and verification
+limitations.
+
+## Verified status
+
+| Item | Actual status |
+|---|---|
+| React/Vite application | Implemented; Vite build completed |
+| Public pitch/match React pages | Implemented |
+| Authentication UI | Implemented |
+| HTTP-only JWT cookie backend | Implemented in source |
+| MongoDB `User` model | Implemented |
+| Live registration/login/database test | Not verified; Atlas DNS was unreachable |
+| Role authorization | Not completed into a verified partner/admin workflow |
+| Partner application model | Not verified in source |
+| Administrator model management | Not verified in source |
+| Real database pitch/match CRUD | Inspecting source shows Level 1-style in-memory pitch/match services; not confirmed permanent |
+
+## Known gaps
+
+- User roles exist in the Mongoose schema, but partner applications, partner
+  approvals, role administration and audit logs are not verified complete.
+- The pitch and match services in the inspected Level 2 backend are
+  in-memory stores rather than persistent Mongoose services.
+- Match ticket checkout is demonstration UI only.
+- The package scripts do not provide a complete lint command.
+- A complete automated Level 2 test suite and Postman collection were not found.
+
+## Documentation
+
+- [Main Pitchly README](../README.md)
+- [Authentication documentation](../docs/authentication.md)
+- [Level 1 README](../level-1/README.md)
+- [Level 3 README](../level-3/README.md)
