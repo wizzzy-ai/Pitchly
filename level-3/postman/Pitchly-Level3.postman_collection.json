@@ -8,6 +8,7 @@
     { "key": "pitchId", "value": "" },
     { "key": "bookingId", "value": "" },
     { "key": "matchId", "value": "" },
+    { "key": "paymentId", "value": "" },
     { "key": "ticketCategoryId", "value": "" },
     { "key": "orderId", "value": "" },
     { "key": "csrfToken", "value": "" }
@@ -62,6 +63,34 @@
         "method": "PATCH",
         "header": [
           { "key": "Content-Type", "value": "application/json" },
+          {
+            "name": "Initiate demo pitch payment",
+            "request": {
+              "method": "POST",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" },
+                { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+              ],
+              "body": { "mode": "raw", "raw": "{\n  \"purchaseType\": \"PITCH_BOOKING\",\n  \"purchaseId\": \"{{bookingId}}\",\n  \"paymentMethod\": \"DEMO_CARD\"\n}" },
+              "url": "{{baseUrl}}/api/payments/initiate"
+            }
+          },
+          {
+            "name": "Simulate successful payment",
+            "request": {
+              "method": "POST",
+              "header": [
+                { "key": "Content-Type", "value": "application/json" },
+                { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+              ],
+              "body": { "mode": "raw", "raw": "{ \"scenario\": \"SUCCESS\" }" },
+              "url": "{{baseUrl}}/api/payments/{{paymentId}}/simulate"
+            }
+          },
+          {
+            "name": "My digital tickets",
+            "request": { "method": "GET", "url": "{{baseUrl}}/api/tickets/mine" }
+          },
           { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
         ],
         "body": { "mode": "raw", "raw": "{\n  \"cancellationReason\": \"Temporary test cancellation\"\n}" },

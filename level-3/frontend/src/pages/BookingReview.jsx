@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2 } from 'lucide-react'
 import ProtectedRoute from '../components/auth/ProtectedRoute'
 import { useAuth } from '../hooks/useAuth'
 import { bookingService } from '../services/bookingService'
+import { paymentService } from '../services/paymentService'
 
 const moneyMinor = (value) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', minimumFractionDigits: 0 }).format((value || 0) / 100)
 
@@ -37,7 +38,12 @@ function BookingReviewContent() {
     try {
       const response = await bookingService.create(selection)
       sessionStorage.removeItem('pitchly_booking_selection')
-      navigate(`/booking/confirmation/${response.data._id || response.data.id}`)
+      const payment = await paymentService.initiate({
+        purchaseType: 'PITCH_BOOKING',
+        purchaseId: response.data._id || response.data.id,
+        paymentMethod: 'DEMO_CARD',
+      })
+      navigate(`/checkout/payment/${payment.data._id}`)
     } catch (err) {
       setError(err.message || 'The reservation could not be completed')
     } finally {

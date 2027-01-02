@@ -17,6 +17,33 @@ import OwnerAvailability from '../pages/OwnerAvailability'
 import TicketCheckout from '../pages/TicketCheckout'
 import UserTickets from '../pages/UserTickets'
 import OrganizerTickets from '../pages/OrganizerTickets'
+import PaymentCheckout from '../pages/PaymentCheckout'
+import PaymentResult from '../pages/PaymentResult'
+import PaymentHistory from '../pages/PaymentHistory'
+import OrganizerScanner from '../pages/OrganizerScanner'
+import OrganizerAttendance from '../pages/OrganizerAttendance'
+import AdminLayout from '../layouts/AdminLayout'
+import AdminOverview from '../pages/admin/AdminOverview'
+import AdminUsers from '../pages/admin/AdminUsers'
+import AdminApplications from '../pages/admin/AdminApplications'
+import AdminPitches from '../pages/admin/AdminPitches'
+import AdminMatches from '../pages/admin/AdminMatches'
+import AdminBookings from '../pages/admin/AdminBookings'
+import AdminTickets from '../pages/admin/AdminTickets'
+import AdminTransactions from '../pages/admin/AdminTransactions'
+import AdminAttendance from '../pages/admin/AdminAttendance'
+import AdminReports from '../pages/admin/AdminReports'
+import AdminAuditLogs from '../pages/admin/AdminAuditLogs'
+import AdminSettings from '../pages/admin/AdminSettings'
+
+const AdminRoute = ({ children }) => {
+  const user = JSON.parse(localStorage.getItem('user') || '{}')
+  // TODO: Move role verification to backend for security
+  if (user.role !== 'ADMIN') {
+    return <Navigate to="/" replace />
+  }
+  return children
+}
 
 export default function AppRoutes() {
   return (
@@ -37,6 +64,27 @@ export default function AppRoutes() {
       <Route path="/checkout/tickets/:orderId" element={<TicketCheckout />} />
       <Route path="/dashboard/user/tickets" element={<UserTickets />} />
       <Route path="/dashboard/organizer/tickets" element={<OrganizerTickets />} />
+      <Route path="/checkout/payment/:paymentReference" element={<PaymentCheckout />} />
+      <Route path="/payment/success/:paymentReference" element={<PaymentResult />} />
+      <Route path="/payment/failure/:paymentReference" element={<PaymentResult />} />
+      <Route path="/dashboard/payments" element={<PaymentHistory />} />
+      <Route path="/dashboard/organizer/scanner" element={<OrganizerScanner />} />
+      <Route path="/dashboard/organizer/attendance" element={<OrganizerAttendance />} />
+      <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
+        <Route index element={<AdminOverview />} />
+        <Route path="overview" element={<AdminOverview />} />
+        <Route path="users" element={<AdminUsers />} />
+        <Route path="applications" element={<AdminApplications />} />
+        <Route path="pitches" element={<AdminPitches />} />
+        <Route path="matches" element={<AdminMatches />} />
+        <Route path="bookings" element={<AdminBookings />} />
+        <Route path="tickets" element={<AdminTickets />} />
+        <Route path="transactions" element={<AdminTransactions />} />
+        <Route path="attendance" element={<AdminAttendance />} />
+        <Route path="reports" element={<AdminReports />} />
+        <Route path="audit-logs" element={<AdminAuditLogs />} />
+        <Route path="settings" element={<AdminSettings />} />
+      </Route>
       <Route path="*" element={<NotFound />} />
     </Routes>
   )

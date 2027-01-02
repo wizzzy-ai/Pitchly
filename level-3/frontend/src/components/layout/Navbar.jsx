@@ -32,6 +32,7 @@ export default function Navbar() {
                 <Link to="/account" className="block rounded-md px-3 py-2 text-sm hover:bg-brand-light">My Account</Link>
                 <Link to="/dashboard/user/bookings" className="block rounded-md px-3 py-2 text-sm hover:bg-brand-light">My Bookings</Link>
                 <Link to="/dashboard/user/tickets" className="block rounded-md px-3 py-2 text-sm hover:bg-brand-light">My Tickets</Link>
+                <Link to="/dashboard/payments" className="block rounded-md px-3 py-2 text-sm hover:bg-brand-light">Payments</Link>
                 {['PITCH_OWNER', 'ADMIN'].includes(user?.role) && <><Link to="/dashboard/owner/bookings" className="block rounded-md px-3 py-2 text-sm hover:bg-brand-light">Owner Bookings</Link><Link to="/dashboard/owner/availability" className="block rounded-md px-3 py-2 text-sm hover:bg-brand-light">Availability</Link></>}
                 <button type="button" onClick={handleLogout} className="block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-brand-light">Logout</button>
               </div>}

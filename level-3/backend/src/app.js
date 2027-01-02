@@ -17,7 +17,9 @@ import scheduleRoutes from './routes/scheduleRoutes.js';
 import ticketOrderRoutes from './routes/ticketOrderRoutes.js';
 import organizerTicketRoutes from './routes/organizerTicketRoutes.js';
 import paymentRoutes from './routes/paymentRoutes.js';
+import ticketRoutes from './routes/ticketRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 import { availability } from './controllers/ticketOrderController.js';
 import { requireCsrf } from './middleware/csrfMiddleware.js';
 
@@ -61,7 +63,9 @@ app.use('/api/owner', ownerBookingRoutes);
 app.use('/api/ticket-orders', ticketOrderRoutes);
 app.use('/api/organizer', organizerTicketRoutes);
 app.use('/api/payments', paymentRoutes);
+app.use('/api/tickets', ticketRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/admin', adminRoutes);
 app.use('/api/pitches', scheduleRoutes);
 app.use('/api/pitches', pitchRoutes);
 

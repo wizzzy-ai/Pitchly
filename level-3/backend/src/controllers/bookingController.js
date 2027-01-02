@@ -39,7 +39,9 @@ export async function create(req, res, next) {
   try {
     if (!req.body.pitchId || !mongoose.isValidObjectId(req.body.pitchId)) return res.status(400).json({ success: false, message: 'Invalid pitch ID' });
     const idempotencyKey = req.get('x-idempotency-key') || req.body.idempotencyKey;
-    const result = await createBooking({ userId: req.user.id, payload: req.body, idempotencyKey });
+    const hold = req.body.paymentRequired !== false;
+    const holdExpiresAt = hold ? new Date(Date.now() + 10 * 60 * 1000) : undefined;
+    const result = await createBooking({ userId: req.user.id, payload: req.body, idempotencyKey, hold, holdExpiresAt });
     await Booking.populate(result.booking, [{ path: 'pitch' }, { path: 'user', select: 'firstName lastName email' }]);
     res.status(result.reused ? 200 : 201).json({ success: true, message: result.reused ? 'Existing reservation returned' : 'Reservation confirmed', data: serializeBooking(result.booking) });
   } catch (error) { next(error); }

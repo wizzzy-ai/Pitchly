@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ProtectedRoute from '../components/auth/ProtectedRoute'
 import { ticketService } from '../services/ticketService'
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5002/api'
 
 const moneyMinor = (value) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', minimumFractionDigits: 0 }).format((value || 0) / 100)
 
@@ -10,6 +11,10 @@ function UserTicketsContent() {
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [tickets, setTickets] = useState([])
+  useEffect(() => {
+    ticketService.mineTickets().then((response) => setTickets(response.data)).catch(() => setTickets([]))
+  }, [])
   const load = (status = tab) => {
     setLoading(true)
     ticketService.mine(status === 'ALL' ? {} : { status }).then((response) => setOrders(response.data)).catch((err) => setError(err.message)).finally(() => setLoading(false))
@@ -23,6 +28,16 @@ function UserTicketsContent() {
     <section className="content-wrap section">
       <p className="section-kicker">My account</p>
       <h1 className="detail-title" style={{ color: '#151515', margin: '12px 0 24px' }}>My tickets</h1>
+      {tickets.length > 0 && <div style={{ display: 'grid', gap: 12, marginBottom: 20 }}>
+        {tickets.map((ticket) => (
+          <article key={ticket._id} className="booking-review-card">
+            <span className="booking-status-chip">{ticket.ticketStatus}</span>
+            <h3>{ticket.attendeeFirstName} {ticket.attendeeLastName}</h3>
+            <p className="muted">{ticket.categoryName} · {ticket.ticketReference}</p>
+            <a className="btn btn-outline" href={ticketService.ticketPdfUrl(ticket._id)} target="_blank" rel="noreferrer">Download ticket PDF</a>
+          </article>
+        ))}
+      </div>}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 22 }}>
         {['ALL', 'PENDING_PAYMENT', 'CONFIRMED', 'EXPIRED', 'CANCELLED'].map((value) => <button key={value} type="button" className={'btn ' + (tab === value ? 'btn-dark' : 'btn-outline')} onClick={() => setTab(value)}>{value === 'ALL' ? 'All' : value.replace('_', ' ').toLowerCase()}</button>)}
       </div>
@@ -39,6 +54,7 @@ function UserTicketsContent() {
               <Link className="btn btn-dark" to={`/checkout/tickets/${order._id}`}>Continue checkout</Link>
               <button type="button" className="btn btn-outline" onClick={() => cancel(order._id)}>Cancel</button>
             </div>}
+            {order.orderStatus === 'CONFIRMED' && <a className="btn btn-outline" href={`${API_BASE_URL}/ticket-orders/${order._id}/tickets/pdf`} target="_blank" rel="noreferrer">Download tickets PDF</a>}
           </article>
         ))}
       </div>

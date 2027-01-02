@@ -2,6 +2,8 @@ import mongoose from 'mongoose';
 import Payment from '../models/Payment.js';
 import Booking from '../models/Booking.js';
 import TicketOrder from '../models/TicketOrder.js';
+import { createReceiptPdf } from '../services/pdfService.js';
+import User from '../models/User.js';
 import { initiatePayment, simulatePayment } from '../services/paymentService.js';
 
 export async function initiate(req, res, next) {
@@ -74,5 +76,30 @@ export async function receipt(req, res, next) {
         label: 'SIMULATED PAYMENT RECEIPT — No real financial transaction occurred.',
       },
     });
+  } catch (error) { next(error); }
+}
+
+export async function receiptPdf(req, res, next) {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ success: false, message: 'Invalid payment ID' });
+    const payment = await Payment.findById(req.params.id);
+    if (!payment) return res.status(404).json({ success: false, message: 'Payment not found' });
+    if (payment.user.toString() !== req.user.id.toString()) return res.status(403).json({ success: false, message: 'You cannot access this receipt' });
+    if (payment.status !== 'SUCCESSFUL') return res.status(400).json({ success: false, message: 'A receipt is only available for successful simulation payments' });
+    const user = await User.findById(req.user.id);
+    const purchase = payment.paymentType === 'PITCH_BOOKING'
+      ? await Booking.findById(payment.booking)
+      : await TicketOrder.findById(payment.ticketOrder);
+    const pdf = await createReceiptPdf({
+      payment,
+      purchase: { description: payment.paymentType === 'PITCH_BOOKING'
+        ? `Pitch reservation ${purchase?.bookingReference || ''}`
+        : `Match ticket order ${purchase?.orderReference || ''}` },
+      customer: user,
+    });
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${payment.paymentReference}-receipt.pdf"`);
+    res.setHeader('Cache-Control', 'private, no-store, max-age=0');
+    res.end(pdf);
   } catch (error) { next(error); }
 }

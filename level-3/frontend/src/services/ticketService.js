@@ -1,6 +1,9 @@
 import { fetchAPI } from './api'
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5002/api'
 
 export const ticketService = {
+  mineTickets: () => fetchAPI('/tickets/mine'),
+  ticketPdfUrl: (ticketId) => `${API_BASE_URL}/tickets/${ticketId}/pdf`,
   availability: (matchId) => fetchAPI(`/matches/${matchId}/ticket-availability`),
   quote: (payload) => fetchAPI('/ticket-orders/quote', {
     method: 'POST',

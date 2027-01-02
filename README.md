@@ -27,6 +27,7 @@
 - [Architecture](#architecture)
 - [MongoDB Models](#mongodb-models)
 - [Authentication and Authorization](#authentication-and-authorization)
+- [Real-Time Notifications](#real-time-notifications)
 - [Role and Permission Matrix](#role-and-permission-matrix)
 - [REST API Overview](#rest-api-overview)
 - [Pitch Reservation Workflow](#pitch-reservation-workflow)
@@ -87,7 +88,14 @@ Internship**.
 - Level 3 availability, quote, customer booking, cancellation, and owner management routes
 - Level 3 React booking review, confirmation, customer dashboard, and owner dashboard pages
 - Level 3 match ticket category, ticket order, attendee, temporary-reservation and checkout source implementation
-- Level 3 Socket.IO real-time communication with notification system
+- Level 3 Socket.IO real-time rooms and notification source implementation
+- Level 3 encrypted QR credentials, PDF tickets/receipts, scanner and attendance routes
+- Level 3 notification model, unread count, read/delete endpoints and notification bell
+- Level 3 admin layout and `/api/admin/stats` backend aggregation endpoint
+- Level 3 Socket.IO server/client with user, owner, organizer, pitch, match and admin rooms
+- Level 3 in-app notifications with unread badges and real-time toast events
+- Level 3 admin overview UI and placeholder administration pages
+- Step 16 payment simulator, individual digital tickets, QR credentials, PDF tickets, receipts, scanner and attendance source
 
 ### Partial
 
@@ -95,6 +103,8 @@ Internship**.
 - Role values exist in the user model, but a complete partner application and administrative authorization system has not been verified.
 - Owner and customer booking routes exist, but database-backed MongoDB verification is blocked by current Atlas DNS/connectivity.
 - Postman coverage exists for Level 1 and a basic Level 3 collection; no complete verified Level 2/Level 3 automation suite was found.
+- Several admin pages are placeholder interfaces; no complete application, suspension, reports or platform settings workflow was verified.
+- Socket.IO notification source exists, but end-to-end real-time testing under MongoDB Atlas was blocked.
 
 ### Planned, not completed
 
@@ -104,13 +114,14 @@ The following development areas must not be presented as complete:
 - Administrative partner/user management
 - Authorization audit log
 - Secure administrator bootstrap verification
-- Real match ticket checkout
-- Ticket purchase inventory transactions
-- Simulated payment or real payment processing
-- Match ticket overselling prevention
-- QR codes
-- Advanced dashboards beyond the implemented views
-- Steps 16–20 of the three-level roadmap
+- Partner application and approval backend
+- Administrator account suspension and audit workflows
+- Permanent Level 2 pitch/match MongoDB CRUD
+- Live database verification for ticket inventory and payment settlement
+- Real match ticket payment or real financial processing
+- QR ticket physical admission testing
+- Complete admin pages for pitches, matches, reports and settings
+- Advanced dashboards beyond the implemented source
 
 ## Three-Level Structure
 
@@ -150,8 +161,12 @@ See [Level 3 README](level-3/README.md).
 | 12 | Role authorization and partner applications | Partially defined; not verified complete |
 | 13 | Advanced React authentication/dashboard foundations | Partial |
 | 14 | Pitch reservation system | Implemented in source; MongoDB seeding/concurrency tests blocked |
-| 15 | Match ticketing | Not completed; match discovery and ticket UI exist without permanent checkout |
-| 16–20 | Payments, advanced workflows and administration | Planned |
+| 15 | Match ticketing and temporary reservations | Implemented in source; MongoDB inventory tests blocked |
+| 16 | Simulated payments, QR tickets and stadium verification | Implemented in source; database and physical scanner tests blocked |
+| 17 | Real-time communication | Socket.IO and notification source implemented; live multi-client testing blocked |
+| 18 | Advanced availability and analytics | Partial |
+| 19 | Revenue and financial/admin analytics | Partial admin stats source; reports/settings incomplete |
+| 20 | Deployment and final verification | Planned; no public deployment |
 
 ## Architecture
 
@@ -228,6 +243,10 @@ sequenceDiagram
   notes and cancellation fields.
 - `ReservationSlot`: pitch, slot start, booking reference and release state.
 - `Team` and `Match`: match discovery models copied into Level 3.
+- `Payment`: simulated transaction and settlement history.
+- `Ticket`: individual attendee ticket with encrypted QR credential hash/material.
+- `TicketOrder`: match ticket prices, attendees, inventory reservation and status.
+- `Notification`: deduplicated user notification with read state and action path.
 
 ### Relationships
 
@@ -261,21 +280,42 @@ Level 2 and Level 3 include the following authentication pieces:
 Registration defaults to `USER`. The source includes role values but the
 complete partner application and role-approval workflow has not been verified.
 
+## Real-Time Notifications
+
+Level 3 initializes Socket.IO alongside the Express server. Authenticated
+connections join private user rooms and role rooms:
+
+- `user:{userId}`
+- `owner:{ownerId}`
+- `organizer:{organizerId}`
+- `pitch:{pitchId}`
+- `match:{matchId}`
+- `admin`
+
+The notification model supports deduplicated event IDs, priorities, resource
+links and unread state. The React app provides a notification context, bell,
+toast events and Socket.IO client hooks.
+
+Live database and multi-client real-time behavior is not verified while MongoDB
+Atlas DNS is unavailable.
+
 ## Role and Permission Matrix
 
 | Capability | USER | PITCH_OWNER | EVENT_ORGANIZER | ADMIN |
 |---|---:|---:|---:|---:|
 | Browse pitches and matches | Yes | Yes | Yes | Yes |
 | Register/login/account | Yes | Yes | Yes | Yes |
-| Create pitch | Partial/Level 3 only | Planned/owner path | No | Planned |
-| Manage owned pitches | No | Planned | No | Planned |
-| Create match | No | No | Planned | Planned |
-| Manage owned matches | No | No | Planned | Planned |
-| Submit partner application | Planned | N/A | N/A | N/A |
-| Approve partner applications | No | No | No | Planned |
-| Manage users | No | No | No | Planned |
+| Create pitch | Partial/Level 3 only | Implemented route source | No | Implemented route source |
+| Manage owned pitches | No | Implemented source for own resources | No | Implemented source |
+| Create match | No | No | Implemented source | Implemented source |
+| Manage owned matches | No | No | Implemented source | Implemented source |
+| Submit partner application | Not implemented | N/A | N/A | N/A |
+| Approve partner applications | No | No | No | No verified application workflow |
+| Manage users | No | No | No | Admin overview/source only |
 | Customer booking routes | Implemented | Implemented | Implemented | Implemented |
-| Owner booking routes | No | Implemented source | No role separation yet | Implemented source |
+| Owner booking routes | No | Implemented source | Implemented source | Implemented source |
+| Socket notifications | Implemented | Implemented | Implemented | Implemented |
+| QR verification and check-in | No | No | Implemented source | Implemented source |
 
 ## REST API Overview
 
@@ -320,6 +360,21 @@ complete partner application and role-approval workflow has not been verified.
 | GET/PATCH | `/api/pitches/:id/schedule` | Owner/admin source |
 | POST | `/api/pitches/:id/blocked-periods` | Owner/admin source |
 | DELETE | `/api/pitches/:id/blocked-periods/:blockId` | Owner/admin source |
+| POST | `/api/payments/initiate` | Authenticated |
+| POST | `/api/payments/:id/simulate` | Authenticated |
+| GET | `/api/payments/mine` | Authenticated |
+| GET | `/api/payments/:id/receipt/pdf` | Authorized customer |
+| GET | `/api/tickets/mine` | Authenticated |
+| GET | `/api/tickets/:id/pdf` | Authorized customer |
+| GET | `/api/ticket-orders/:id/tickets/pdf` | Authorized customer |
+| POST | `/api/tickets/verify` | Organizer/admin |
+| POST | `/api/tickets/check-in` | Organizer/admin |
+| GET | `/api/organizer/matches/:id/attendance` | Organizer/admin |
+| GET | `/api/notifications` | Authenticated |
+| GET | `/api/notifications/unread-count` | Authenticated |
+| PATCH | `/api/notifications/:id/read` | Authenticated |
+| PATCH | `/api/notifications/read-all` | Authenticated |
+| GET | `/api/admin/stats` | Admin |
 
 ## Pitch Reservation Workflow
 
@@ -339,10 +394,24 @@ status to `CANCELLED`, and removes reservation slots while preserving history.
 
 ## Match Discovery and Ticketing Status
 
-Level 1 and Level 2 include match discovery, match details, ticket category
-models, and ticket quantity UI. Permanent match ticket purchases, ticket
-transactions, overselling protection, and checkout are **not implemented**.
-Do not represent match ticket buttons or order summaries as real purchases.
+Level 1 provides in-memory match listings and details.
+Level 2 provides React match discovery and demonstration ticket selection.
+Level 3 adds:
+
+- match ticket categories with reserved/sold/available inventory fields
+- temporary ticket orders and attendee records
+- server-side ticket quote and inventory validation
+- 10-minute reservation holds
+- pending, confirmed, expired and cancelled order states
+- payment simulator integration
+- individual digital ticket records
+- encrypted QR credentials
+- PDF tickets and receipts
+- organizer verification/check-in endpoints
+- attendance aggregation and scanner UI
+
+MongoDB database persistence and overselling/concurrency verification are
+still blocked by current Atlas connectivity. Match payment remains simulation-only.
 
 ## Folder Structure
 
@@ -437,6 +506,8 @@ JWT_EXPIRES_IN=1h
 BCRYPT_ROUNDS=12
 CLIENT_URL=http://localhost:5174
 FRONTEND_ORIGINS=http://localhost:5174,http://127.0.0.1:5174
+PAYMENT_MODE=simulation
+QR_TICKET_SECRET=replace-with-a-separate-random-secret
 ```
 
 Generate independent secrets locally:
@@ -535,9 +606,16 @@ automation session confirms the final UI.
 - Level 2 pitch/match services should not be assumed permanent because inspected
   source contains in-memory stores.
 - Level 2 and Level 3 live authentication tests were not verified.
-- No partner approval or administrator management system was verified.
-- Match ticket checkout and overselling protection are not complete.
+- No partner application approval or account suspension workflow was verified.
+- Match ticket overselling, payment settlement and QR check-in are implemented
+  in source but not database-verified.
+- Several admin pages are placeholders: pitch and match management, reports,
+  platform settings and audit data are not complete.
+- The admin frontend route uses a localStorage role placeholder and must be
+  hardened to rely exclusively on `/api/auth/me` and backend authorization.
 - Level 3 database seeding and booking concurrency tests were not executed.
+- Socket.IO notifications are not verified across multiple live clients.
+- Physical camera scanning and PDF QR readability are not verified.
 - No Level 2/Level 3 complete lint scripts were found.
 - No license is currently claimed.
 
@@ -551,12 +629,12 @@ automation session confirms the final UI.
 | 12 | Roles and partner applications | Planned/partial |
 | 13 | Authentication dashboards | Partial |
 | 14 | Pitch reservations | Implemented in source; database tests pending |
-| 15 | Match ticketing | Implemented in source; MongoDB concurrency/expiration tests pending |
-| 16 | Simulated payments | Not implemented |
-| 17 | Real-time WebSocket communication | Implemented |
-| 18 | Advanced availability | Partial |
-| 19 | Revenue and financial analytics | Not implemented |
-| 20 | Advanced deployment/testing polish | Not implemented |
+| 15 | Match ticketing | Implemented in source; MongoDB inventory tests pending |
+| 16 | Simulated payments, QR tickets and PDF output | Implemented in source; database and physical QR tests pending |
+| 17 | Real-time Socket.IO communication | Implemented in source; live database testing pending |
+| 18 | Advanced admin and availability dashboard UI | Partial: admin layout/stats exist; several pages are placeholders |
+| 19 | Revenue, attendance and reports | Partial: attendance/stats source exists; reports/audit/export workflows incomplete |
+| 20 | Deployment and testing polish | Planned; no public deployment or complete automated suite |
 
 ## Future Improvements
 
@@ -565,8 +643,8 @@ automation session confirms the final UI.
 - Add administrator audit records
 - Implement permanent match inventory reservations
 - Add payment provider abstraction without real payouts
-- Add QR tickets after ticket purchase
-- Advanced WebSocket availability updates (basic notification system implemented)
+- Complete database-backed QR ticket settlement and physical check-in testing
+- Add Redis for horizontal Socket.IO scaling
 - Add Redis or distributed caching if required
 - Add automated end-to-end Playwright tests
 - Add CI workflows and coverage reports
@@ -580,5 +658,10 @@ automation session confirms the final UI.
 - [API documentation](docs/api-documentation.md)
 - [Authentication documentation](docs/authentication.md)
 - [Booking system documentation](docs/booking-system.md)
+- [Payment simulation documentation](docs/payment-simulation.md)
+- [QR ticket documentation](docs/qr-ticket-system.md)
+- [Stadium entry documentation](docs/stadium-entry-verification.md)
 - [Ticketing system documentation](docs/ticketing-system.md)
+- [Real-time communication documentation](docs/realtime-communication.md)
+- [Project audit report](docs/STEP-19A-AUDIT-REPORT.md)
 - [Level 1 demo guide](docs/level-1-demo-guide.md)

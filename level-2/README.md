@@ -217,10 +217,6 @@ dist/assets/index-*.js          322.59 kB | gzip: 99.59 kB
 - ✅ Production build succeeds
 - ⏳ Full visual refinement for Step 10
 
-## Next Steps
-
-Step 10 will refine the visual design with motion polish, additional micro-interactions, and final responsiveness tweaks to match the reference image exactly.
-
 ## Authentication (Step 11)
 
 The backend supports registration, login, current-user restoration and logout.
@@ -255,13 +251,21 @@ limitations.
 | Administrator model management | Not verified in source |
 | Real database pitch/match CRUD | Inspecting source shows Level 1-style in-memory pitch/match services; not confirmed permanent |
 
+## Step 10–11 status
+
+- ✅ Premium React visual redesign and responsive routes are present.
+- ✅ Authentication registration, login, `/me`, logout, cookies and protected UI are implemented in source.
+- ⏳ MongoDB-backed registration/login persistence requires reachable Atlas DNS.
+- ⏳ Partner application and role-approval workflows are outside the verified Step 11 scope.
+- ⏳ Permanent Level 2 pitch/match database CRUD is not verified.
+
 ## Known gaps
 
 - User roles exist in the Mongoose schema, but partner applications, partner
   approvals, role administration and audit logs are not verified complete.
 - The pitch and match services in the inspected Level 2 backend are
   in-memory stores rather than persistent Mongoose services.
-- Match ticket checkout is demonstration UI only.
+- Level 2 match ticket quantities are demonstration UI only; real ticket orders are in Level 3.
 - The package scripts do not provide a complete lint command.
 - A complete automated Level 2 test suite and Postman collection were not found.
 

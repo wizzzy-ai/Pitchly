@@ -92,6 +92,17 @@ npm run seed
 - Organizer ticket dashboard
 - Atomic ticket inventory reservation service
 - Automatic and checkout-triggered expiration processing
+- Payment simulator for pitch bookings and ticket orders
+- Payment, Ticket and simulation models
+- Encrypted QR credential storage and local QR generation
+- PDF ticket and receipt generation
+- Stadium verification and conditional check-in endpoints
+- Payment history and organizer attendance routes
+- Socket.IO server and notification model
+- Notification unread counts and read/delete APIs
+- Notification bell, toast and Socket.IO client contexts
+- Admin layout and `/api/admin/stats`
+- Additional admin page routes for users, applications, pitches, matches, bookings, tickets, transactions, attendance, reports, audit logs and settings
 
 ## Key API routes
 
@@ -111,6 +122,24 @@ npm run seed
 | PATCH | `/api/pitches/:id/schedule` | Owner |
 | POST | `/api/pitches/:id/blocked-periods` | Owner |
 | DELETE | `/api/pitches/:id/blocked-periods/:blockId` | Owner |
+| POST | `/api/payments/initiate` | Authenticated |
+| POST | `/api/payments/:id/simulate` | Authenticated |
+| GET | `/api/payments/mine` | Authenticated |
+| GET | `/api/payments/:id` | Authorized customer |
+| GET | `/api/payments/:id/receipt` | Authorized customer |
+| GET | `/api/payments/:id/receipt/pdf` | Authorized customer |
+| GET | `/api/tickets/mine` | Authenticated |
+| GET | `/api/tickets/:id` | Authorized customer |
+| GET | `/api/tickets/:id/pdf` | Authorized customer |
+| GET | `/api/ticket-orders/:id/tickets/pdf` | Authorized customer |
+| POST | `/api/tickets/verify` | Organizer/admin |
+| POST | `/api/tickets/check-in` | Organizer/admin |
+| GET | `/api/organizer/matches/:id/attendance` | Organizer/admin |
+| GET | `/api/notifications` | Authenticated |
+| GET | `/api/notifications/unread-count` | Authenticated |
+| PATCH | `/api/notifications/:id/read` | Authenticated |
+| PATCH | `/api/notifications/read-all` | Authenticated |
+| GET | `/api/admin/stats` | Admin |
 | GET | `/api/matches/:id/ticket-availability` | Public |
 | POST | `/api/ticket-orders/quote` | Authenticated |
 | POST | `/api/ticket-orders` | Authenticated |
@@ -133,6 +162,15 @@ claimed as passed.
 The servers remain available for manual inspection once MongoDB connectivity is
 restored.
 
+Step 16 source implementation includes simulated payments, Payment/Ticket
+models, encrypted QR credentials, PDF generation, ticket verification,
+check-in, and attendance routes. Database-backed payment, PDF QR readability,
+and physical scanner tests remain unverified.
+
+Step 17 source implementation includes Socket.IO rooms, notification
+deduplication, unread counts, read/all-read actions and real-time frontend
+contexts. Live multi-client notification testing remains unverified.
+
 ## Database isolation
 
 Level 3 should use a database named `pitchly_level3`. The generated local `.env`
@@ -145,3 +183,8 @@ This Level 3 app must not seed or modify the Level 2 database.
 - [Level 1 README](../level-1/README.md)
 - [Level 2 README](../level-2/README.md)
 - [Booking system documentation](../docs/booking-system.md)
+- [Payment simulation documentation](../docs/payment-simulation.md)
+- [QR ticket documentation](../docs/qr-ticket-system.md)
+- [Stadium entry documentation](../docs/stadium-entry-verification.md)
+- [Real-time communication documentation](../docs/realtime-communication.md)
+- [Project audit report](../docs/STEP-19A-AUDIT-REPORT.md)

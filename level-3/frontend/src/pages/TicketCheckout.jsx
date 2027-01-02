@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import ProtectedRoute from '../components/auth/ProtectedRoute'
 import { useAuth } from '../hooks/useAuth'
 import { ticketService } from '../services/ticketService'
+import { paymentService } from '../services/paymentService'
 
 const moneyMinor = (value) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', minimumFractionDigits: 0 }).format((value || 0) / 100)
 
@@ -103,6 +104,24 @@ function TicketCheckoutContent() {
     } catch (err) {
       setError(err.message || 'Unable to cancel reservation')
     }
+
+    const initiatePayment = async () => {
+      if (!order?._id) return
+      setSubmitting(true)
+      setError('')
+      try {
+        const response = await paymentService.initiate({
+          purchaseType: 'MATCH_TICKET',
+          purchaseId: order._id,
+          paymentMethod: 'DEMO_CARD',
+        })
+        navigate(`/checkout/payment/${response.data._id}`)
+      } catch (err) {
+        setError(err.message || 'Unable to initiate demonstration payment')
+      } finally {
+        setSubmitting(false)
+      }
+    }
   }
 
   if (!selection && orderId === 'new') return <section className="content-wrap section"><div className="booking-review-card"><h1>No ticket selection</h1><p className="muted">Return to a match and choose tickets.</p><Link className="btn btn-dark" to="/matches">Browse matches</Link></div></section>
@@ -165,6 +184,7 @@ function TicketCheckoutContent() {
               <div className="summary-total"><span>Total</span><span>{moneyMinor(order.totalAmountMinor)}</span></div>
             </div>
             {order.orderStatus === 'PENDING_PAYMENT' && !expired && <button type="button" className="btn btn-outline" style={{ width: '100%', marginTop: 18 }} onClick={cancel}>Cancel reservation</button>}
+            {order.orderStatus === 'PENDING_PAYMENT' && !expired && <button type="button" className="btn btn-dark" style={{ width: '100%', marginTop: 18 }} disabled={submitting} onClick={initiatePayment}>Continue to demo payment</button>}
             {expired && <Link className="btn btn-dark" style={{ width: '100%', marginTop: 18 }} to={`/matches/${order.match?._id || order.match}`}>Return to match</Link>}
           </aside>
         </div>
